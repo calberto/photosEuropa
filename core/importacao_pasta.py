@@ -154,7 +154,10 @@ def _cidade(pais_nome, cidade_nome):
 
 def _enviar_ao_cloudinary(caminho, **opcoes):
     import cloudinary.uploader
-    return cloudinary.uploader.upload(caminho, **opcoes)
+    if opcoes.get("resource_type") == "video":
+        # Em pedaços de 6 MB: numa conexão lenta, um envio único longo costuma cair.
+        return cloudinary.uploader.upload_large(caminho, chunk_size=6 * 1024 * 1024, timeout=600, **opcoes)
+    return cloudinary.uploader.upload(caminho, timeout=300, **opcoes)
 
 
 def enviar(itens, enviar_arquivo=_enviar_ao_cloudinary, avisar=lambda texto: None):
@@ -181,6 +184,7 @@ def enviar(itens, enviar_arquivo=_enviar_ao_cloudinary, avisar=lambda texto: Non
             rel.enviados += 1
             avisar(f"[{n}/{len(novos)}] {item.relativo} → {item.destino[1]}")
         except Exception as erro:  # um arquivo com problema não para os outros
-            rel.erros.append(f"{item.relativo}: {type(erro).__name__}")
-            avisar(f"[{n}/{len(novos)}] {item.relativo}: não foi ({type(erro).__name__})")
+            motivo = f"{type(erro).__name__}: {str(erro)[:200]}"
+            rel.erros.append(f"{item.relativo}: {motivo}")
+            avisar(f"[{n}/{len(novos)}] {item.relativo}: não foi ({motivo})")
     return rel
