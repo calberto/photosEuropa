@@ -1,0 +1,38 @@
+{% extends "core/painel/base.html" %}
+{% load static %}
+{% block titulo_painel %}Enviar fotos{% endblock %}
+{% block painel %}
+  <p><a href="{% url 'painel:inicio' %}">Painel</a></p>
+  <h1>Enviar fotos e vídeos</h1>
+  {% if not configurado %}
+    <div class="aviso erro" role="alert">O envio ainda não está configurado: falta a chave do Cloudinary. Peça ao Carlos para configurar.</div>
+  {% endif %}
+  <form id="form-envio" class="form-painel" style="max-width:560px"
+        data-assinatura="{% url 'painel:envio_assinatura' %}" data-registrar="{% url 'painel:envio_registrar' %}">
+    {% csrf_token %}
+    <fieldset {% if not configurado %}disabled{% endif %} style="border:0;padding:0;margin:0">
+      <label for="cidade">Cidade</label>
+      <select id="cidade" name="cidade" class="campo" required>
+        <option value="">Escolha a cidade</option>
+        {% for c in cidades %}<option value="{{ c.pk }}"{% if c.pk == cidade_escolhida %} selected{% endif %}>{{ c.nome }} ({{ c.pais.nome }})</option>{% endfor %}
+      </select>
+      <label for="viagem">Viagem (opcional)</label>
+      <select id="viagem" name="viagem" class="campo">
+        <option value="">Nenhuma</option>
+        {% for v in viagens %}<option value="{{ v.pk }}">{{ v.nome }}</option>{% endfor %}
+      </select>
+      <label for="local">Local (opcional)</label>
+      <select id="local" name="local" class="campo">
+        <option value="">Nenhum</option>
+        {% for l in locais %}<option value="{{ l.pk }}" data-cidade="{{ l.cidade_id }}">{{ l.nome }}</option>{% endfor %}
+      </select>
+      <label for="arquivos">Fotos e vídeos</label>
+      <input id="arquivos" name="arquivos" type="file" class="campo" multiple accept="image/*,video/*" required>
+      <p class="vazio" style="font-size:.92rem">Fotos até 10 MB e vídeos até 100 MB. Pode escolher várias de uma vez.</p>
+      <div class="botoes"><button type="submit" class="botao">Enviar</button></div>
+    </fieldset>
+  </form>
+  <div id="resumo" class="aviso sucesso" role="status" hidden></div>
+  <ul class="fila-envio" id="fila" aria-live="polite"></ul>
+{% endblock %}
+{% block scripts %}<script src="{% static 'core/envio.js' %}" defer></script>{% endblock %}

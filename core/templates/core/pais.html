@@ -1,0 +1,13 @@
+{% extends "core/base.html" %}
+{% block titulo %}{{ pais.nome }} — Viagem pela Europa{% endblock %}
+{% block conteudo %}
+<main>
+  <nav class="topo"><a href="{% url 'core:inicio' %}">Todos os países</a></nav>
+  <header class="cabeca">
+    <div><h1>{{ pais.nome }}</h1><p>{{ cidades|length }} cidade{{ cidades|length|pluralize }}</p></div>
+  </header>
+  <section class="conteudo">
+    <div class="grade-postais">{% for c in cidades %}{% include "core/partes/postal.html" %}{% empty %}<p class="vazio">Ainda não há cidades aqui.</p>{% endfor %}</div>
+  </section>
+</main>
+{% endblock %}

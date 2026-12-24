@@ -1,0 +1,10 @@
+{
+  "_leia": "Pasta (relativa à pasta importada) -> [país, cidade]. Subpastas usam a linha da pasta mais próxima acima delas.",
+  "Aveiro": ["Portugal", "Aveiro"],
+  "Braga": ["Portugal", "Braga"],
+  "Fatima": ["Portugal", "Fátima"],
+  "Porto": ["Portugal", "Porto"],
+  "Barcelona": ["Espanha", "Barcelona"],
+  "Madrid": ["Espanha", "Madri"],
+  "Paris": ["França", "Paris"]
+}

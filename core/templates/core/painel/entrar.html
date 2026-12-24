@@ -1,0 +1,21 @@
+{% extends "core/painel/base.html" %}
+{% block titulo_painel %}Entrar{% endblock %}
+{% block painel %}
+<div class="estreita" style="padding-top:24px">
+  <h1>Painel da Galeria</h1>
+  {% if erro_limite %}
+    <div class="aviso erro" role="alert">{{ erro_limite }}</div>
+  {% elif form.non_field_errors %}
+    <div class="aviso erro" role="alert">{{ form.non_field_errors.0 }}</div>
+  {% endif %}
+  <form method="post" class="form-painel">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <label for="id_username">Usuário</label>
+    <input type="text" name="username" id="id_username" class="campo" autocomplete="username" autocapitalize="none" required autofocus value="{{ form.username.value|default:'' }}">
+    <label for="id_password">Senha</label>
+    <input type="password" name="password" id="id_password" class="campo" autocomplete="current-password" required>
+    <div class="botoes"><button type="submit" class="botao largo">Entrar</button></div>
+  </form>
+</div>
+{% endblock %}

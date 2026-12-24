@@ -1,0 +1,61 @@
+{% extends "core/painel/base.html" %}
+{% block titulo_painel %}{{ cidade.nome }}{% endblock %}
+{% block painel %}
+  <p><a href="{% url 'painel:cidades' %}">Cidades</a></p>
+  <div class="cabeca" style="padding:0 0 12px">
+    <div>
+      <h1 style="margin:0">{{ cidade.nome }}</h1>
+      <p>{{ cidade.pais.nome }}{% if not cidade.ativa %} <span class="etiqueta">arquivada</span>{% endif %}</p>
+    </div>
+    <div class="acoes">
+      <a class="botao" href="{% url 'painel:enviar' %}?cidade={{ cidade.pk }}">Enviar fotos para esta cidade</a>
+      <a class="botao secundario" href="{% url 'painel:cidade_editar' cidade.pk %}">Editar cidade</a>
+    </div>
+  </div>
+
+  {% if midias %}
+    <div class="grade-painel">
+      {% for m in midias %}
+        <div class="cartao-midia" id="p{{ m.pk }}">
+          <div class="foto">
+            <img src="{{ m.url_miniatura }}" alt="{{ m.titulo_exibicao }}" loading="lazy">
+            {% if m.tipo == "video" %}<span class="play"></span>{% endif %}
+            <span class="etiquetas">
+              {% if cidade.foto_capa_id == m.pk %}<span class="etiqueta capa">capa</span>{% endif %}
+              {% if m.destaque %}<span class="etiqueta destaque">destaque</span>{% endif %}
+            </span>
+          </div>
+          <div class="acoes">
+            <form method="post" action="{% url 'painel:midia_mover' m.pk -1 %}">{% csrf_token %}<button class="botao secundario" aria-label="Mover para trás"{% if forloop.first %} disabled{% endif %}>◀</button></form>
+            <form method="post" action="{% url 'painel:midia_mover' m.pk 1 %}">{% csrf_token %}<button class="botao secundario" aria-label="Mover para frente"{% if forloop.last %} disabled{% endif %}>▶</button></form>
+            <form method="post" action="{% url 'painel:midia_destaque' m.pk %}">{% csrf_token %}<button class="botao secundario" aria-label="{% if m.destaque %}Tirar da capa da página inicial{% else %}Mostrar na capa da página inicial{% endif %}">{% if m.destaque %}★{% else %}☆{% endif %}</button></form>
+            {% if m.tipo == "foto" and cidade.foto_capa_id != m.pk %}
+              <form method="post" action="{% url 'painel:midia_capa' m.pk %}">{% csrf_token %}<button class="botao secundario">Capa</button></form>
+            {% endif %}
+            <a class="botao secundario" href="{% url 'painel:midia_editar' m.pk %}">Editar</a>
+            <form method="post" action="{% url 'painel:midia_arquivar' m.pk %}">{% csrf_token %}<button class="botao secundario">Arquivar</button></form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="vazio">Ainda não há fotos nesta cidade. Que tal enviar as primeiras?</p>
+  {% endif %}
+
+  <h2>Locais</h2>
+  <p class="vazio" style="font-size:1rem">Opcional: pontos turísticos para agrupar fotos (ex.: Duomo, Coliseu).</p>
+  {% if locais %}
+    <ul class="lista-painel">
+      {% for l in locais %}
+        <li>
+          <span class="nome">{{ l.nome }}{% if not l.ativa %} <span class="etiqueta">arquivado</span>{% endif %}</span>
+          <div class="acoes">
+            <a class="botao secundario pequeno" href="{% url 'painel:local_editar' l.pk %}">Editar</a>
+            {% if l.ativa %}<form method="post" action="{% url 'painel:local_arquivar' l.pk %}">{% csrf_token %}<button class="botao secundario pequeno">Arquivar</button></form>{% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  <p style="margin-top:12px"><a class="botao secundario" href="{% url 'painel:local_novo' cidade.pk %}">Novo local</a></p>
+{% endblock %}

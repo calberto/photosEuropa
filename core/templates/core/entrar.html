@@ -1,0 +1,21 @@
+{% extends "core/base.html" %}
+{% block titulo %}Entrar — Viagem pela Europa{% endblock %}
+{% block barra %}{% endblock %}
+{% block conteudo %}
+<main class="estreita">
+  <h1>Viagem pela Europa</h1>
+  {% if not aberta %}
+    <p>A galeria ainda não foi aberta. Volte em breve!</p>
+  {% else %}
+    <p>Digite a senha que o Carlos te passou.</p>
+    {% if erro %}<div class="aviso erro" role="alert">{{ erro }}</div>{% endif %}
+    <form method="post" action="/entrar/">
+      {% csrf_token %}
+      <input type="hidden" name="proximo" value="{{ proximo }}">
+      <label for="senha">Senha</label>
+      <input type="password" id="senha" name="senha" class="campo" autocomplete="current-password" required autofocus>
+      <button type="submit" class="botao largo">Entrar</button>
+    </form>
+  {% endif %}
+</main>
+{% endblock %}

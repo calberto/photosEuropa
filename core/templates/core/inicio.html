@@ -1,0 +1,24 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block conteudo %}
+<main>
+  <section class="capa" aria-label="Fotos em destaque">
+    {% for m in destaques %}<img src="{{ m.url_grande }}" alt=""{% if forloop.first %} class="ativa"{% else %} loading="lazy"{% endif %}>{% endfor %}
+    <h1>Viagem pela Europa<em>fotos e vídeos da viagem de 2025</em></h1>
+  </section>
+  <section class="paises" aria-label="Países visitados">
+    {% for p in paises %}
+      <article class="pais">
+        <div>
+          <h2><a href="{% url 'core:pais' p.slug %}">{{ p.nome }}</a></h2>
+          <p>{{ p.cidades_ativas|length }} cidade{{ p.cidades_ativas|length|pluralize }}</p>
+        </div>
+        <div class="postais">{% for c in p.cidades_ativas %}{% include "core/partes/postal.html" %}{% endfor %}</div>
+      </article>
+    {% empty %}
+      <p class="vazio">As primeiras fotos ainda estão chegando. Volte em breve!</p>
+    {% endfor %}
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}<script src="{% static 'core/capa.js' %}" defer></script>{% endblock %}

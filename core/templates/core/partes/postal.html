@@ -1,0 +1,4 @@
+<a class="postal" href="{% url 'core:cidade' c.slug %}">
+  {% if c.foto_capa and c.foto_capa.ativa %}<img src="{{ c.foto_capa.url_postal }}" alt="" loading="lazy">{% endif %}
+  <span>{{ c.nome }}<small>{% if c.total == 1 %}1 foto ou vídeo{% elif c.total %}{{ c.total }} fotos e vídeos{% else %}ainda sem fotos{% endif %}</small></span>
+</a>

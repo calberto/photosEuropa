@@ -1,16 +1,23 @@
+# Publicação grátis no Render (render.com): New > Blueprint > escolher este repositório.
+# Banco: Postgres grátis do Supabase (DATABASE_URL). Fotos e vídeos: Cloudinary (CLOUDINARY_URL).
 services:
   - type: web
-    name: photosEuropa
-    env: python
-    buildCommand: "pip install -r requirements.txt"
-    startCommand: "gunicorn photosEuropa.wsgi:application"
+    name: photoseuropa
+    runtime: python
+    plan: free
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: sh iniciar.sh
     envVars:
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
       - key: DATABASE_URL
-        fromDatabase:
-          name: photoseuropa_db
-          property: connectionString
-
-databases:
-  - name: photoseuropa_db
-    databaseName: photoseuropa_db
-    user: user_photos
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: PAINEL_SENHA
+        sync: false
+      - key: VISITANTE_SENHA
+        sync: false

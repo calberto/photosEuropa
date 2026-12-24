@@ -1,0 +1,32 @@
+{% extends "core/painel/base.html" %}
+{% block titulo_painel %}{{ titulo }}{% endblock %}
+{% block painel %}
+  <p><a href="{{ voltar|default:'/painel/' }}">{{ voltar_texto|default:"Painel" }}</a></p>
+  <div class="cabeca" style="padding:0 0 16px">
+    <h1 style="margin:0">{{ titulo }}</h1>
+    {% if novo_url %}<a class="botao" href="{{ novo_url }}">{{ novo_texto }}</a>{% endif %}
+  </div>
+  {% if itens %}
+    <ul class="lista-painel">
+      {% for item in itens %}
+        <li>
+          <div>
+            <span class="nome">{% if item.detalhe_url %}<a href="{{ item.detalhe_url }}">{{ item.obj.nome }}</a>{% else %}{{ item.obj.nome }}{% endif %}</span>
+            {% if not item.obj.ativa %}<span class="etiqueta">arquivado</span>{% endif %}
+            {% if item.info %}<br><small>{{ item.info }}</small>{% endif %}
+          </div>
+          <div class="acoes">
+            <a class="botao secundario pequeno" href="{{ item.editar_url }}">Editar</a>
+            {% if item.obj.ativa %}
+              <form method="post" action="{{ item.arquivar_url }}">{% csrf_token %}<button class="botao secundario pequeno" type="submit">Arquivar</button></form>
+            {% else %}
+              <form method="post" action="{{ item.restaurar_url }}">{% csrf_token %}<button class="botao secundario pequeno" type="submit">Restaurar</button></form>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="vazio">{{ vazio }}</p>
+  {% endif %}
+{% endblock %}

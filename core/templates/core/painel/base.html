@@ -1,0 +1,21 @@
+{% extends "core/base.html" %}
+{% block titulo %}{% block titulo_painel %}Painel{% endblock %} — Painel da Galeria{% endblock %}
+{% block barra %}
+  <header class="barra">
+    <a class="marca" href="{% if user.is_staff %}{% url 'painel:inicio' %}{% else %}{% url 'painel:entrar' %}{% endif %}">Painel da Galeria</a>
+    {% if user.is_staff %}
+      <nav class="menu">
+        <a href="{% url 'core:inicio' %}">Ver a galeria</a>
+        <form method="post" action="{% url 'painel:sair' %}">{% csrf_token %}<button type="submit">Sair</button></form>
+      </nav>
+    {% endif %}
+  </header>
+{% endblock %}
+{% block conteudo %}
+<main class="painel">
+  {% if messages %}
+    <div class="avisos">{% for m in messages %}<div class="aviso {% if m.tags == 'error' or m.tags == 'warning' %}erro{% else %}sucesso{% endif %}" role="status">{{ m }}</div>{% endfor %}</div>
+  {% endif %}
+  {% block painel %}{% endblock %}
+</main>
+{% endblock %}

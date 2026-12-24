@@ -1,0 +1,40 @@
+{% extends "core/base.html" %}
+{% block titulo %}Busca — Viagem pela Europa{% endblock %}
+{% block conteudo %}
+<main>
+  <header class="cabeca">
+    <div>
+      <h1>Busca</h1>
+      {% if vazio %}
+        <p>Digite o nome de uma cidade, de um país ou de uma foto.</p>
+      {% elif not cidades and not midias %}
+        <p>Nada encontrado para “{{ termo }}”. Tente o nome de uma cidade ou país.</p>
+      {% else %}
+        <p>Resultados para “{{ termo }}”</p>
+      {% endif %}
+    </div>
+  </header>
+  <section class="conteudo">
+    {% if vazio %}
+      <form method="get" role="search">
+        <label class="oculto" for="busca-pagina">Buscar</label>
+        <input type="search" id="busca-pagina" name="q" class="campo" placeholder="Ex.: Roma ou Itália" autofocus>
+      </form>
+    {% endif %}
+    {% if cidades %}
+      <h2 class="secao">Cidades</h2>
+      <div class="grade-postais">{% for c in cidades %}{% include "core/partes/postal.html" %}{% endfor %}</div>
+    {% endif %}
+    {% if midias %}
+      <h2 class="secao" style="margin-top:40px">Fotos e vídeos</h2>
+      <div class="parede">
+        {% for m in midias %}
+          <a href="{% url 'core:cidade' m.cidade.slug %}#m{{ m.pk }}" aria-label="{{ m.titulo_exibicao }}, em {{ m.cidade.nome }}{% if m.tipo == 'video' %} (vídeo){% endif %}">
+            <img src="{{ m.url_miniatura }}" alt="" loading="lazy">{% if m.tipo == "video" %}<span class="play"></span>{% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}

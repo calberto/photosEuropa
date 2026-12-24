@@ -1,0 +1,47 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block titulo %}{{ cidade.nome }} — Viagem pela Europa{% endblock %}
+{% block conteudo %}
+<main>
+  <nav class="topo"><a href="{% url 'core:pais' cidade.pais.slug %}">{{ cidade.pais.nome }}</a></nav>
+  <header class="cabeca">
+    <div>
+      <h1>{{ cidade.nome }}</h1>
+      <p>{% if total_cidade == 1 %}1 foto ou vídeo{% else %}{{ total_cidade }} fotos e vídeos{% endif %} em {{ cidade.pais.nome }}</p>
+    </div>
+    {% if midias %}<button class="botao" type="button" id="ver-apresentacao">Ver como apresentação</button>{% endif %}
+  </header>
+  <section class="conteudo">
+    {% if viagens or locais %}
+      <nav class="filtros" aria-label="Filtrar fotos">
+        <a href="?" {% if not viagem_escolhida and not local_escolhido %}aria-current="true"{% endif %}>Todas</a>
+        {% for v in viagens %}<a href="?viagem={{ v.slug }}" {% if v.slug == viagem_escolhida %}aria-current="true"{% endif %}>{{ v.nome }}</a>{% endfor %}
+        {% for l in locais %}<a href="?local={{ l.pk }}" {% if l.pk|stringformat:"d" == local_escolhido %}aria-current="true"{% endif %}>{{ l.nome }}</a>{% endfor %}
+      </nav>
+    {% endif %}
+    {% if midias %}
+      <div class="parede" aria-label="Fotos e vídeos">
+        {% for m in midias %}
+          <button type="button" id="m{{ m.pk }}" data-i="{{ forloop.counter0 }}" aria-label="Abrir {{ m.titulo_exibicao }}{% if m.tipo == 'video' %} (vídeo){% endif %}">
+            <img src="{{ m.url_miniatura }}" alt="" loading="lazy">{% if m.tipo == "video" %}<span class="play"></span>{% endif %}
+          </button>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="vazio">Ainda não há fotos aqui.</p>
+    {% endif %}
+  </section>
+</main>
+
+<div class="ampliada" role="dialog" aria-modal="true" aria-label="Foto ampliada" hidden>
+  <div class="palco">
+    <button type="button" class="fechar" aria-label="Fechar">✕</button>
+    <button type="button" class="pausa" aria-label="Pausar apresentação" hidden>❚❚</button>
+    <button type="button" class="seta ant" aria-label="Anterior">‹</button>
+    <button type="button" class="seta prox" aria-label="Próxima">›</button>
+  </div>
+  <div class="legenda"><strong></strong><span class="info"></span><p></p></div>
+</div>
+{{ dados_midias|json_script:"midias" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'core/ampliada.js' %}" defer></script>{% endblock %}

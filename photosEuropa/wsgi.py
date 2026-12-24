@@ -1,5 +1,5 @@
 """
-WSGI config for travelphotos project.
+WSGI config for photosEuropa project.
 
 It exposes the WSGI callable as a module-level variable named ``application``.
 

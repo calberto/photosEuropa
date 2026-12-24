@@ -1,2 +1,30 @@
-envPhotos
+# Segredos
 .env
+*.env
+!.env.example
+
+# Ambientes virtuais
+envKeka/
+env/
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Banco e arquivos locais
+db.sqlite3
+media/
+staticfiles/
+
+# Cópias de dados antigas com hash de senha
+dados.json
+backup.json
+
+# Protótipo visual local (contém endereços das fotos)
+prototipo/
+
+# Senhas locais (nunca no git)
+acessos*.txt
+*.log

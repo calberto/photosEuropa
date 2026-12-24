@@ -1,0 +1,14 @@
+{% extends "core/painel/base.html" %}
+{% block titulo_painel %}Início{% endblock %}
+{% block painel %}
+  <h1>Olá, {{ user.first_name|default:user.username }}!</h1>
+  <p class="vazio">{{ total_midias }} foto{{ total_midias|pluralize:"s e vídeos,s e vídeos" }} em {{ total_cidades }} cidade{{ total_cidades|pluralize }} de {{ total_paises }} país{{ total_paises|pluralize:"es" }}.</p>
+  <nav class="atalhos" aria-label="Atalhos do painel">
+    <a class="principal" href="{% url 'painel:enviar' %}">Enviar fotos<small>Fotos e vídeos do celular</small></a>
+    <a href="{% url 'painel:cidades' %}">Cidades<small>Capa, destaques e ordem</small></a>
+    <a href="{% url 'painel:paises' %}">Países</a>
+    <a href="{% url 'painel:viagens' %}">Viagens</a>
+    <a href="{% url 'painel:arquivados' %}">Arquivados<small>Recuperar o que saiu</small></a>
+    <a href="{% url 'painel:senha_visitante' %}">Senha de visitante</a>
+  </nav>
+{% endblock %}

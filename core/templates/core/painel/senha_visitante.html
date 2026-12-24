@@ -1,0 +1,19 @@
+{% extends "core/painel/base.html" %}
+{% block titulo_painel %}Senha de visitante{% endblock %}
+{% block painel %}
+  <p><a href="{% url 'painel:inicio' %}">Painel</a></p>
+  <h1>Senha de visitante</h1>
+  <p class="vazio">
+    {% if aberta %}A galeria está aberta. Trocando a senha, quem já entrou vai precisar da nova.
+    {% else %}A galeria ainda está fechada. Crie a primeira senha para as amigas poderem entrar.{% endif %}
+  </p>
+  {% if form.non_field_errors %}<div class="aviso erro" role="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+  <form method="post" class="form-painel" style="max-width:420px">
+    {% csrf_token %}
+    <label for="id_nova">{{ form.nova.label }}</label>
+    <input type="password" name="nova" id="id_nova" class="campo" autocomplete="new-password" required>
+    <label for="id_confirmacao">{{ form.confirmacao.label }}</label>
+    <input type="password" name="confirmacao" id="id_confirmacao" class="campo" autocomplete="new-password" required>
+    <div class="botoes"><button type="submit" class="botao">Salvar senha</button></div>
+  </form>
+{% endblock %}

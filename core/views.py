@@ -1,258 +1,138 @@
-# core/views.py
-# views.py
-from django.http import JsonResponse
-from django.shortcuts import render, get_object_or_404, redirect
-from django.contrib import messages
-from django.db.models import Q
-from .models import Cidade, Fotografia
-from .forms import CidadeForm, MediaForm, BuscarFotosForm
+import unicodedata
 
-def home(request):
-    """View principal com busca e listagem de fotografias"""
-    
-    # Processa cadastro de mídia
-    if request.method == 'POST' and 'cadastrar_media' in request.POST:
-        print("=" * 50)
-        print("Processando upload de mídia...")
-        print("POST:", request.POST)
-        print("FILES:", request.FILES)
-        print("=" * 50)
-        
-        foto_form = MediaForm(request.POST, request.FILES)
-        
-        if foto_form.is_valid():
-            media = foto_form.save()
-            tipo = "vídeo" if media.is_video() else "fotografia"
-            messages.success(request, f'{tipo.title()} "{media.titulo}" cadastrada com sucesso!')
-            return redirect('core:home')
+from django.db.models import Count, Prefetch, Q
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
+
+from . import limite
+from .acesso import confere_senha_visitante, galeria_aberta, versao_atual
+from .models import Cidade, Local, Midia, Pais, Viagem
+
+TRINTA_DIAS = 30 * 24 * 60 * 60
+
+
+def entrar(request):
+    proximo = request.GET.get("proximo") or request.POST.get("proximo") or "/"
+    if not url_has_allowed_host_and_scheme(proximo, allowed_hosts={request.get_host()},
+                                           require_https=request.is_secure()):
+        proximo = "/"
+    contexto = {"proximo": proximo, "aberta": galeria_aberta()}
+
+    if request.method == "POST" and contexto["aberta"]:
+        if limite.bloqueado(request, "visitante"):
+            contexto["erro"] = limite.AVISO
+        elif confere_senha_visitante(request.POST.get("senha", "")):
+            limite.limpar(request, "visitante")
+            request.session.cycle_key()
+            request.session["visitante_versao"] = versao_atual()
+            request.session.set_expiry(TRINTA_DIAS)
+            return redirect(proximo)
         else:
-            print("ERROS:", foto_form.errors)
-            messages.error(request, f'Erro ao cadastrar mídia: {foto_form.errors}')
-            for field, errors in foto_form.errors.items():
-                for error in errors:
-                    messages.error(request, f'{field}: {error}')
-    
-    # Inicializa formulários vazios para GET
-    foto_form = MediaForm()
-    buscar_form = BuscarFotosForm(request.GET)
-    cidade_form = CidadeForm()
-    
-    # Processa busca de fotos
-    fotografias = Fotografia.objects.filter(ativa=True).select_related('cidade')
-    cidade_selecionada = None
-    
-    if request.method == 'POST' and 'buscar_fotos' in request.POST:
-        buscar_form = BuscarFotosForm(request.POST)
-        if buscar_form.is_valid() and buscar_form.cleaned_data.get('cidade'):
-            cidade_busca = buscar_form.cleaned_data['cidade']
-            fotografias = fotografias.filter(
-                Q(cidade__nome__icontains=cidade_busca) |
-                Q(titulo__icontains=cidade_busca) |
-                Q(descricao__icontains=cidade_busca)
-            )
-            try:
-                cidade_selecionada = Cidade.objects.get(nome__iexact=cidade_busca, ativa=True)
-            except Cidade.DoesNotExist:
-                pass
-    
-    # Lista de cidades ativas
-    cidades = Cidade.objects.filter(ativa=True).order_by('nome')
-    
-    # Atualiza o queryset do formulário de foto
-    foto_form.fields['cidade'].queryset = cidades
-    
-    context = {
-        'buscar_form': buscar_form,
-        'cidade_form': cidade_form,
-        'foto_form': foto_form,
-        'fotografias': fotografias,
-        'cidades': cidades,
-        'cidade_selecionada': cidade_selecionada,
-        'total_fotos': fotografias.count(),
-        'total_cidades': cidades.count(),
-    }
-    
-    return render(request, 'core/home.html', context)
+            limite.registrar_erro(request, "visitante")
+            contexto["erro"] = "Hmm, essa senha não confere. Confira com o Carlos e tente de novo."
 
-def cadastrar_cidade(request):
-    """View para adicionar nova cidade via AJAX"""
-    if request.method == 'POST':
-        print("=" * 50)
-        print("POST data:", request.POST)
-        print("FILES:", request.FILES)
-        print("=" * 50)
-        
-        form = CidadeForm(request.POST)
-        
-        if form.is_valid():
-            nome = form.cleaned_data.get('nome').strip()
-            estado = form.cleaned_data.get('estado').strip()
-            pais = form.cleaned_data.get('pais').strip()
-            
-            # Verifica se a cidade já existe (ativa ou inativa)
-            cidade_existe = Cidade.objects.filter(
-                nome__iexact=nome,
-                estado__iexact=estado,
-                pais__iexact=pais
-            ).first()
-            
-            if cidade_existe:
-                # Se existe e está inativa, ativa novamente
-                if not cidade_existe.ativa:
-                    cidade_existe.ativa = True
-                    cidade_existe.save()
-                    mensagem = f'Cidade "{cidade_existe.nome}" reativada com sucesso!'
-                else:
-                    mensagem = f'Cidade "{cidade_existe.nome}" já estava ativa.'
-                
-                cidade = cidade_existe
-            else:
-                # Se não existe, cria nova
-                cidade = form.save()
-                mensagem = f'Cidade "{cidade.nome}" adicionada com sucesso!'
-            
-            messages.success(request, mensagem)
-            
-            return JsonResponse({
-                'success': True,
-                'message': mensagem,
-                'cidade': {
-                    'id': cidade.id,
-                    'nome': cidade.nome,
-                    'estado': cidade.estado,
-                    'pais': cidade.pais
-                }
-            })
-        else:
-            print("ERROS DO FORMULÁRIO:", form.errors)
-            print("Dados recebidos:", form.data)
-            return JsonResponse({
-                'success': False,
-                'errors': form.errors
-            })
-    
-    return JsonResponse({'success': False, 'message': 'Método não permitido'})
+    return render(request, "core/entrar.html", contexto)
 
-def deletar_media_confirm(request, fotografia_pk):
-    """Deleta uma mídia e redireciona para a página anterior ou home"""
-    try:
-        media = Fotografia.objects.get(pk=fotografia_pk)
-        titulo_media = media.titulo
-        tipo = "vídeo" if media.is_video() else "fotografia"
-        media.delete()
-        
-        messages.success(request, f'{tipo.title()} "{titulo_media}" deletada com sucesso!')
-        
-    except Fotografia.DoesNotExist:
-        messages.error(request, 'Mídia não encontrada.')
-    
-    # Redireciona para a home
-    return redirect('core:home')
 
-# ... resto do código continua igual
+def robots_txt(request):
+    return HttpResponse("User-agent: *\nDisallow: /\n", content_type="text/plain")
 
-def listar_cidades(request):
-    """View para listar todas as cidades cadastradas"""
-    cidades = Cidade.objects.filter(ativa=True).order_by('nome')
-    
-    # Conta quantas mídias cada cidade tem
-    for cidade in cidades:
-        cidade.total_medias = Fotografia.objects.filter(cidade=cidade, ativa=True).count()
-    
-    context = {
-        'cidades': cidades,
-        'total_cidades': cidades.count()
-        
-    }
-    
-    return render(request, 'core/listar_cidades.html', context)
 
-def cadastrar_media(request):
-    """View para cadastrar nova mídia (foto ou vídeo)"""
-    if request.method == 'POST':
-        form = MediaForm(request.POST, request.FILES)
-        if form.is_valid():
-            media = form.save()
-            tipo = "vídeo" if media.is_video() else "fotografia"
-            messages.success(request, f'{tipo.title()} "{media.titulo}" cadastrada com sucesso!')
-            return redirect('cadastrar_media')
-    else:
-        form = MediaForm()
-    
-    # Lista apenas cidades ativas no formulário
-    form.fields['cidade'].queryset = Cidade.objects.filter(ativa=True).order_by('nome')
-    
-    return render(request, 'cadastrar_media.html', {'form': form})
+def _cidades_ativas():
+    return (
+        Cidade.objects.filter(ativa=True)
+        .select_related("foto_capa")
+        .annotate(total=Count("midias", filter=Q(midias__ativa=True)))
+    )
 
-def listar_medias_cidade(request):
-    """View para listar todas as cidades cadastradas"""
-    cidades = Cidade.objects.filter(ativa=True).order_by('nome')
-    
-    # Conta quantas mídias cada cidade tem
-    for cidade in cidades:
-        cidade.total_medias = Fotografia.objects.filter(cidade=cidade, ativa=True).count()
-    
-    context = {
-        'cidades': cidades,
-        'total_cidades': cidades.count()
-    }
-    
-    return render(request, 'core/listar_cidades.html', context)
 
-def detalhe_media(request, media_id):
-    """View para exibir detalhes de uma mídia específica"""
-    media = get_object_or_404(Fotografia, id=media_id, ativa=True)
-    
-    # Mídias relacionadas da mesma cidade
-    medias_relacionadas = Fotografia.objects.filter(
-        cidade=media.cidade, 
-        ativa=True
-    ).exclude(id=media.id)[:6]
-    
-    context = {
-        'media': media,
-        'medias_relacionadas': medias_relacionadas
-    }
-    
-    return render(request, 'detalhe_media.html', context)
+def inicio(request):
+    destaques = list(Midia.objects.filter(ativa=True, destaque=True, tipo="foto", cidade__ativa=True,
+                                         cidade__pais__ativa=True)[:8])
+    if not destaques:
+        destaques = list(
+            Midia.objects.filter(ativa=True, tipo="foto", cidade__ativa=True, cidade__pais__ativa=True,
+                                 pk__in=Cidade.objects.filter(ativa=True, pais__ativa=True).values("foto_capa"))[:8]
+        )
+    paises = (
+        Pais.objects.filter(ativa=True, cidades__ativa=True)
+        .distinct()
+        .prefetch_related(Prefetch("cidades", queryset=_cidades_ativas(), to_attr="cidades_ativas"))
+    )
+    return render(request, "core/inicio.html", {"destaques": destaques, "paises": paises})
 
-def carrousel_cidade(request, cidade_id):
-    """View para exibir carrossel de mídias de uma cidade"""
-    cidade = get_object_or_404(Cidade, id=cidade_id, ativa=True)
-    medias = Fotografia.objects.filter(cidade=cidade, ativa=True).order_by('-data_upload')
-    
-    if not medias.exists():
-        messages.warning(request, f'Não há mídias disponíveis para {cidade.nome}.')
-        return redirect('home')
-    
-    context = {
-        'cidade': cidade,
-        'medias': medias
-    }
-    
-    return render(request, 'carrousel.html', context)
 
-def deletar_media_confirm(request, fotografia_pk):
-    """Deleta uma mídia e redireciona para a página anterior ou home"""
-    try:
-        media = Fotografia.objects.get(pk=fotografia_pk)
-        cidade = media.cidade  # Armazena a cidade antes de deletar
-        media.delete()
-        
-        # Conta quantas fotos ainda existem para esta cidade
-        fotos_restantes = Fotografia.objects.filter(cidade=cidade, ativa=True).count()
-        
-        # Mensagem de sucesso
-        tipo = "vídeo" if media.is_video() else "fotografia"
-        messages.success(request, f'{tipo.title()} "{media.titulo}" deletada com sucesso!')
-        
-    except Fotografia.DoesNotExist:
-        messages.error(request, 'Mídia não encontrada.')
-    
-    # Redireciona para a home (nome correto da view)
-    # Se veio de uma página anterior (Referer), pode usar:
-    # return redirect(request.META.get('HTTP_REFERER', 'core:home'))
-    
-    return redirect('core:home')
+def pais(request, slug):
+    pais = get_object_or_404(Pais, slug=slug, ativa=True)
+    cidades = _cidades_ativas().filter(pais=pais)
+    return render(request, "core/pais.html", {"pais": pais, "cidades": cidades})
 
-# Create your views here.
+
+def cidade(request, slug):
+    cidade = get_object_or_404(Cidade.objects.select_related("pais"), slug=slug, ativa=True, pais__ativa=True)
+    todas = cidade.midias.filter(ativa=True)
+    viagens = Viagem.objects.filter(ativa=True, midias__in=todas).distinct()
+    locais = Local.objects.filter(ativa=True, midias__in=todas).distinct()
+
+    midias = todas.select_related("cidade")
+    viagem_escolhida = request.GET.get("viagem") or ""
+    local_escolhido = request.GET.get("local") or ""
+    if viagem_escolhida:
+        midias = midias.filter(viagem__slug=viagem_escolhida)
+    if local_escolhido.isdigit():
+        midias = midias.filter(local_id=int(local_escolhido))
+    midias = list(midias)
+
+    dados_midias = [
+        {
+            "id": m.pk,
+            "tipo": m.tipo,
+            "mini": m.url_miniatura,
+            "grande": m.url_grande,
+            "original": m.url_original,
+            "titulo": m.titulo_exibicao,
+            "descricao": m.descricao,
+            "data": m.data_registro.strftime("%d/%m/%Y") if m.data_registro else "",
+        }
+        for m in midias
+    ]
+    return render(request, "core/cidade.html", {
+        "cidade": cidade,
+        "midias": midias,
+        "dados_midias": dados_midias,
+        "viagens": viagens,
+        "locais": locais,
+        "viagem_escolhida": viagem_escolhida,
+        "local_escolhido": local_escolhido,
+        "total_cidade": todas.count(),
+    })
+
+
+def _normalizar(texto):
+    """Minúsculas e sem acentos: 'ITÁLIA' e 'italia' viram 'italia'."""
+    sem_acento = unicodedata.normalize("NFD", texto or "")
+    return "".join(c for c in sem_acento if unicodedata.category(c) != "Mn").casefold()
+
+
+def busca(request):
+    termo = (request.GET.get("q") or "").strip()[:100]
+    contexto = {"termo": termo, "vazio": not termo, "cidades": [], "midias": []}
+    if termo:
+        alvo = _normalizar(termo)
+        # O acervo é pequeno: comparar em Python permite ignorar acentos em qualquer banco.
+        cidades = _cidades_ativas().filter(pais__ativa=True).select_related("pais")
+        contexto["cidades"] = [
+            c for c in cidades if alvo in _normalizar(c.nome) or alvo in _normalizar(c.pais.nome)
+        ][:24]
+        midias = Midia.objects.filter(ativa=True, cidade__ativa=True, cidade__pais__ativa=True).select_related(
+            "cidade", "local", "viagem"
+        )
+        contexto["midias"] = [
+            m for m in midias
+            if any(alvo in _normalizar(t) for t in (
+                m.titulo, m.descricao, m.cidade.nome,
+                m.local.nome if m.local else "", m.viagem.nome if m.viagem else "",
+            ))
+        ][:60]
+    return render(request, "core/busca.html", contexto)

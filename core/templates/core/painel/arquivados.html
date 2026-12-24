@@ -1,0 +1,32 @@
+{% extends "core/painel/base.html" %}
+{% block titulo_painel %}Arquivados{% endblock %}
+{% block painel %}
+  <p><a href="{% url 'painel:inicio' %}">Painel</a></p>
+  <h1>Arquivados</h1>
+  <p class="vazio">O que foi arquivado não aparece na galeria, mas continua guardado. Restaure quando quiser.</p>
+  {% if vazio %}
+    <p class="vazio">Nada arquivado por enquanto.</p>
+  {% endif %}
+
+  {% if paises %}<h2>Países</h2><ul class="lista-painel">{% for x in paises %}<li><span class="nome">{{ x.nome }}</span>
+    <form method="post" action="{% url 'painel:pais_restaurar' x.pk %}">{% csrf_token %}<button class="botao secundario pequeno">Restaurar</button></form></li>{% endfor %}</ul>{% endif %}
+  {% if cidades %}<h2>Cidades</h2><ul class="lista-painel">{% for x in cidades %}<li><span class="nome">{{ x.nome }} <small>({{ x.pais.nome }})</small></span>
+    <form method="post" action="{% url 'painel:cidade_restaurar' x.pk %}">{% csrf_token %}<button class="botao secundario pequeno">Restaurar</button></form></li>{% endfor %}</ul>{% endif %}
+  {% if viagens %}<h2>Viagens</h2><ul class="lista-painel">{% for x in viagens %}<li><span class="nome">{{ x.nome }}</span>
+    <form method="post" action="{% url 'painel:viagem_restaurar' x.pk %}">{% csrf_token %}<button class="botao secundario pequeno">Restaurar</button></form></li>{% endfor %}</ul>{% endif %}
+  {% if locais %}<h2>Locais</h2><ul class="lista-painel">{% for x in locais %}<li><span class="nome">{{ x.nome }} <small>({{ x.cidade.nome }})</small></span>
+    <form method="post" action="{% url 'painel:local_restaurar' x.pk %}">{% csrf_token %}<button class="botao secundario pequeno">Restaurar</button></form></li>{% endfor %}</ul>{% endif %}
+  {% if midias %}
+    <h2>Fotos e vídeos</h2>
+    <div class="grade-painel">
+      {% for m in midias %}
+        <div class="cartao-midia">
+          <div class="foto"><img src="{{ m.url_miniatura }}" alt="{{ m.titulo_exibicao }}" loading="lazy">{% if m.tipo == "video" %}<span class="play"></span>{% endif %}</div>
+          <div class="acoes"><small>{{ m.cidade.nome }}</small>
+            <form method="post" action="{% url 'painel:midia_restaurar' m.pk %}">{% csrf_token %}<input type="hidden" name="voltar" value="arquivados"><button class="botao secundario">Restaurar</button></form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endblock %}

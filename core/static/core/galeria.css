@@ -1,0 +1,170 @@
+/* Galeria de Viagens — visual "cartões-postais da Europa" (aprovado em 19/11/2026) */
+:root{
+  --papel:#F5F5F2;      /* fundo neutro: as fotos dão a cor */
+  --tinta:#1B2433;      /* azul-tinta, para textos */
+  --grafite:#5B6170;    /* textos secundários */
+  --postal:#24477A;     /* azul de selo europeu: links, foco */
+  --linha:#DCDDD7;
+  --noite:#0E1420;      /* fundo da foto ampliada */
+  --serif:"Bodoni Moda", Georgia, serif;
+  --sans:"Figtree", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--papel);color:var(--tinta);font:400 1rem/1.55 var(--sans)}
+a{color:var(--postal)}
+img{display:block}
+:focus-visible{outline:3px solid var(--postal);outline-offset:3px}
+.oculto{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Barra superior ---------- */
+.barra{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px clamp(16px,4vw,40px);background:var(--papel);border-bottom:1px solid var(--linha)}
+.barra .marca{font:400 1.4rem/1 var(--serif);color:var(--tinta);text-decoration:none;white-space:nowrap}
+.barra form{display:flex;flex:0 1 280px;min-width:0}
+.barra input{width:100%;min-width:0;border:1px solid var(--linha);background:#fff;border-radius:999px;padding:.5rem .9rem;font:inherit;color:var(--tinta)}
+
+/* ---------- Início ---------- */
+.capa{position:relative;height:min(82vh,720px);overflow:hidden;background:var(--noite)}
+.capa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease;transform:scale(1.04)}
+.capa img.ativa{opacity:1;animation:respira 9s ease-out forwards}
+@keyframes respira{from{transform:scale(1.04)}to{transform:scale(1)}}
+.capa::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(14,20,32,.72),rgba(14,20,32,0) 55%)}
+.capa h1{position:absolute;z-index:2;left:clamp(16px,5vw,64px);right:16px;bottom:clamp(28px,7vh,72px);margin:0;color:#fff;
+  font:400 clamp(3rem,11vw,9rem)/.9 var(--serif);letter-spacing:-.02em}
+.capa h1 em{display:block;font-size:.38em;font-style:italic;letter-spacing:0;margin-top:.35em;opacity:.9}
+
+.paises{max-width:1200px;margin:0 auto;padding:clamp(32px,6vw,72px) 16px 96px}
+.pais{display:grid;grid-template-columns:minmax(180px,260px) minmax(0,1fr);gap:24px;padding:28px 0;border-top:1px solid var(--linha)}
+.pais h2{margin:0;font:400 clamp(2rem,4vw,3rem)/1 var(--serif)}
+.pais h2 a{color:inherit;text-decoration:none}
+.pais p{margin:.4rem 0 0;color:var(--grafite);font-size:.95rem}
+.postais{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.postal{flex:0 0 auto;width:clamp(170px,22vw,240px);aspect-ratio:4/5;position:relative;border-radius:6px;overflow:hidden;scroll-snap-align:start;text-decoration:none;background:#cfd2cc}
+.postal img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.postal::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(14,20,32,.6),rgba(14,20,32,0) 45%)}
+.postal:hover img,.postal:focus-visible img{transform:scale(1.06)}
+.postal span{position:absolute;z-index:1;left:12px;right:12px;bottom:10px;color:#fff;font:400 1.6rem/1 var(--serif)}
+.postal small{display:block;font:500 .78rem var(--sans);opacity:.9;margin-top:4px}
+.grade-postais{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.grade-postais .postal{width:auto}
+@media (max-width:700px){.pais{grid-template-columns:minmax(0,1fr);gap:14px}}
+
+/* ---------- Cabeçalho de lugar (país, cidade, busca) ---------- */
+.topo{max-width:1200px;margin:0 auto;padding:24px 16px 0}
+.topo a{text-decoration:none;font-weight:500}
+.cabeca{max-width:1200px;margin:0 auto;padding:12px 16px 28px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.cabeca h1{margin:0;font:400 clamp(3rem,12vw,10rem)/.85 var(--serif);letter-spacing:-.03em;overflow-wrap:anywhere}
+.cabeca p{margin:.6rem 0 0;color:var(--grafite)}
+.conteudo{max-width:1200px;margin:0 auto;padding:0 16px 96px}
+.vazio{color:var(--grafite);font-size:1.1rem}
+.botao{border:1px solid var(--tinta);background:var(--tinta);color:#fff;font:500 1rem var(--sans);padding:.75rem 1.2rem;border-radius:999px;cursor:pointer;text-decoration:none}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.filtros a{border:1px solid var(--linha);border-radius:999px;padding:.35rem .85rem;text-decoration:none;color:var(--tinta);background:#fff;font-size:.92rem}
+.filtros a[aria-current="true"]{background:var(--tinta);border-color:var(--tinta);color:#fff}
+
+/* ---------- Parede de miniaturas ---------- */
+.parede{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.parede button{all:unset;cursor:pointer;position:relative;aspect-ratio:1;overflow:hidden;border-radius:4px;background:#ddd;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.parede a{position:relative;display:block;aspect-ratio:1;overflow:hidden;border-radius:4px;background:#ddd}
+.parede button:focus-visible{outline:3px solid var(--postal);outline-offset:2px}
+.parede img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
+.parede button:hover img,.parede a:hover img{transform:scale(1.07)}
+.parede button.escolhida{transform:scale(1.08);z-index:2;box-shadow:0 18px 40px rgba(14,20,32,.35)}
+.play{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.play::before{content:"";width:46px;height:46px;border-radius:50%;background:rgba(14,20,32,.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7l9 5-9 5z' fill='white'/%3E%3C/svg%3E") center/26px no-repeat}
+.secao{margin:0 0 12px;font:400 1.8rem var(--serif)}
+
+/* ---------- Foto ampliada ---------- */
+.ampliada{position:fixed;inset:0;z-index:100;background:var(--noite);display:none;grid-template-rows:minmax(0,1fr) auto;color:#fff}
+.ampliada.aberta{display:grid;animation:surge .3s ease}
+@keyframes surge{from{opacity:0}to{opacity:1}}
+/* Área com tamanho definido: assim max-width/max-height 100% valem e a foto cabe inteira. */
+.palco{position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;overflow:hidden;padding:64px 72px 8px;min-height:0}
+.palco img,.palco video{max-width:100%;max-height:100%;object-fit:contain;border-radius:2px;animation:aproxima .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes aproxima{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+.apresentacao .palco img{animation:cruza 1.2s ease}
+@keyframes cruza{from{opacity:0}to{opacity:1}}
+.legenda{padding:12px 20px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:baseline}
+.legenda strong{font:400 1.5rem var(--serif)}
+.legenda .info{color:#B9C0CC;font-size:.9rem;white-space:nowrap}
+.legenda .info span+span{margin-left:1.4em}
+.legenda p{grid-column:1/-1;margin:0;color:#D5DAE2;max-width:70ch}
+.seta,.fechar,.pausa{position:absolute;z-index:2;border:0;background:rgba(255,255,255,.12);color:#fff;width:48px;height:48px;border-radius:50%;cursor:pointer;font-size:1.5rem;display:grid;place-items:center}
+.seta:hover,.fechar:hover,.pausa:hover{background:rgba(255,255,255,.24)}
+.seta.ant{left:12px;top:50%;transform:translateY(-50%)}
+.seta.prox{right:12px;top:50%;transform:translateY(-50%)}
+.fechar{right:12px;top:12px;font-size:1.2rem}
+.pausa{right:72px;top:12px;font-size:1rem}
+.pausa[hidden]{display:none}
+@media (max-width:600px){
+  /* As setas ficam numa faixa própria abaixo da foto, sem cobrir os botões do vídeo. */
+  .palco{padding:64px 8px 72px}
+  .seta.ant,.seta.prox{top:auto;bottom:12px;transform:none}
+}
+/* Telas baixas (celular deitado, janela pequena): a foto ocupa quase toda a altura
+   e os botões ficam por cima das laterais dela. */
+@media (max-height:520px){
+  .palco{padding:8px 60px}
+  .seta.ant,.seta.prox{top:50%;bottom:auto;transform:translateY(-50%)}
+  .fechar{top:8px;right:8px;width:40px;height:40px}
+  .pausa{top:56px;right:8px;width:40px;height:40px}
+  .legenda{padding:4px 16px 8px}
+  .legenda strong{font-size:1.1rem}
+  .legenda p{display:none}
+}
+
+/* ---------- Telas pequenas (entrada) ---------- */
+.estreita{max-width:420px;margin:0 auto;padding:clamp(48px,12vh,120px) 16px}
+.estreita h1{font:400 clamp(2.6rem,10vw,3.6rem)/.95 var(--serif);margin:0 0 .4em;text-align:center}
+.estreita p{color:var(--grafite);text-align:center}
+.campo{display:block;width:100%;border:1px solid var(--linha);background:#fff;border-radius:10px;padding:.8rem 1rem;font:inherit;font-size:1.1rem;margin:.4rem 0 1rem}
+.aviso{border-radius:10px;padding:.8rem 1rem;margin:0 0 1rem;background:#fff;border:1px solid var(--linha)}
+.aviso.erro{border-color:#C9A227;background:#FBF6E6}
+.botao.largo{width:100%}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- Painel do administrador ---------- */
+.painel{max-width:880px;margin:0 auto;padding:24px 16px 96px}
+.painel h1{font:400 clamp(2.2rem,8vw,3.4rem)/1 var(--serif);margin:.2em 0 .5em}
+.painel h2{font:400 1.6rem var(--serif);margin:1.6em 0 .6em}
+.barra .menu{display:flex;gap:16px;align-items:center;font-weight:500}
+.barra .menu a,.barra .menu button{color:var(--tinta);text-decoration:none;background:none;border:0;font:inherit;cursor:pointer;padding:0}
+.avisos{margin:0 0 16px}
+.aviso.sucesso{border-color:#9DB8A6;background:#EEF5F0}
+.atalhos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.atalhos a{display:flex;flex-direction:column;justify-content:flex-end;min-height:110px;padding:14px;border-radius:10px;background:#fff;border:1px solid var(--linha);color:var(--tinta);text-decoration:none;font:400 1.35rem/1.1 var(--serif)}
+.atalhos a small{font:400 .85rem var(--sans);color:var(--grafite);margin-top:6px}
+.atalhos a.principal{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.atalhos a.principal small{color:#C9D0DB}
+.lista-painel{list-style:none;margin:0;padding:0;border-top:1px solid var(--linha)}
+.lista-painel li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:12px 0;border-bottom:1px solid var(--linha)}
+.lista-painel .nome{font-weight:500}
+.lista-painel .nome a{color:var(--tinta)}
+.lista-painel small{color:var(--grafite)}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.acoes form{margin:0}
+.botao.secundario{background:#fff;color:var(--tinta);border-color:var(--linha)}
+.botao.pequeno{padding:.45rem .8rem;font-size:.9rem}
+.etiqueta{display:inline-block;font-size:.75rem;font-weight:600;padding:.1rem .5rem;border-radius:999px;background:#E8EAEE;color:var(--grafite);margin-left:6px;vertical-align:middle}
+.etiqueta.capa{background:var(--postal);color:#fff}
+.etiqueta.destaque{background:#C9A227;color:#1B2433}
+.form-painel label{display:block;font-weight:500;margin-top:14px}
+.form-painel .campo{margin:.35rem 0 .2rem}
+.form-painel select.campo,.form-painel textarea.campo{appearance:auto}
+.form-painel .erro-campo{color:#8A5A00;font-size:.92rem;margin:.2rem 0 0}
+.form-painel .botoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.grade-painel{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.cartao-midia{background:#fff;border:1px solid var(--linha);border-radius:8px;overflow:hidden}
+.cartao-midia .foto{position:relative;aspect-ratio:1;background:#ddd}
+.cartao-midia .foto img{width:100%;height:100%;object-fit:cover}
+.cartao-midia .foto .etiquetas{position:absolute;left:6px;top:6px}
+.cartao-midia .acoes{padding:8px;gap:6px}
+/* Alvos de toque de pelo menos 44px: o painel é usado no celular. */
+.cartao-midia .acoes .botao{min-width:44px;min-height:44px;padding:.4rem .7rem;font-size:.95rem;display:inline-flex;align-items:center;justify-content:center}
+.lista-painel .botao.pequeno{min-height:44px;display:inline-flex;align-items:center}
+.fila-envio{list-style:none;margin:16px 0 0;padding:0}
+.fila-envio li{padding:10px 0;border-bottom:1px solid var(--linha)}
+.fila-envio progress{width:100%;height:8px}
+.fila-envio .estado{font-size:.9rem;color:var(--grafite)}
+.fila-envio .estado.erro{color:#8A5A00}
